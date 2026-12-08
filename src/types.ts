@@ -63,6 +63,8 @@ export interface Diagnostic {
   message: string
   nesting: number
   file?: string
+  line?: number
+  column?: number
   // Not available in all the supported Node.js versions.
   kind?: string
 }

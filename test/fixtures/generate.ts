@@ -10,6 +10,7 @@ const specs: Record<string, boolean> = {
   'all-skipped': true,
   combined: false,
   crashed: false,
+  diagnostics: false,
   'no-files': false,
   'todo-failures': true
 }

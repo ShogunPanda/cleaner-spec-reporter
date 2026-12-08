@@ -166,6 +166,35 @@ test('should show correct output - crashed', async () => {
   deepEqual(actual, expected)
 })
 
+test('should show correct output - diagnostics', async () => {
+  const actual = await run('diagnostics')
+  const expected = await loadExpectedOutput('diagnostics')
+
+  deepEqual(actual, expected)
+})
+
+test('should separate the messages of a file from the test which follows them', async () => {
+  const location = { nesting: 0, file: '/cleaner-spec-reporter/main.test.js', line: 3, column: 1 }
+  const first = { ...location, name: 'first', details: { duration_ms: 1 } }
+  const second = { ...first, name: 'second', line: 5 }
+
+  const events = [
+    { type: 'test:start', data: first },
+    { type: 'test:pass', data: first },
+    { type: 'test:diagnostic', data: { ...location, message: 'own' } },
+    // These have the location of the file, so they do not belong to the test which has just ended.
+    { type: 'test:diagnostic', data: { ...location, line: 1, message: 'file 1' } },
+    { type: 'test:diagnostic', data: { ...location, line: 1, message: 'file 2' } },
+    { type: 'test:start', data: second },
+    { type: 'test:pass', data: second }
+  ]
+
+  const chunks: Buffer[] = await Readable.from(events).pipe(new TestReporter()).toArray()
+  const actual = Buffer.concat(chunks).toString()
+
+  match(actual, /^ {2}✔ first \(1ms\)\n {4}ℹ own\n {2}\n {2}ℹ file 1\n {2}ℹ file 2\n {2}\n {2}✔ second \(1ms\)\n/m)
+})
+
 test('should use the summary of the file when it is the only one', async () => {
   // This is what happens when a file is run without the --test flag.
   const actual = await run('1pass', false, event => event.type !== 'test:summary' || event.data.file !== undefined)

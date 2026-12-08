@@ -19,8 +19,12 @@ export class TestReporter extends Transform {
 
       // The duration of the summary is shown by the reporter, so it must be stable but still realistic.
       raw.data.duration_ms = raw.type === 'test:summary' ? 1000 : 1
-      raw.data.line = 0
-      raw.data.column = 0
+
+      // The messages of a file are only recognized by its location, which never changes, so it is kept.
+      if (raw.type !== 'test:diagnostic' || raw.data.line !== 1 || raw.data.column !== 1) {
+        raw.data.line = 0
+        raw.data.column = 0
+      }
 
       if (raw.data.details) {
         raw.data.details.duration_ms = 1

@@ -15,6 +15,8 @@ export class Reporter {
   #nesting: number
   #currentFile: string
   #diagnosticShown: boolean
+  #fileDiagnosticShown: boolean
+  #lastTest: TestResult | undefined
   #summary: TestSummary | undefined
   #fileSummary: TestSummary | undefined
 
@@ -29,6 +31,8 @@ export class Reporter {
     this.#nesting = 0
     this.#currentFile = ''
     this.#diagnosticShown = false
+    this.#fileDiagnosticShown = false
+    this.#lastTest = undefined
     this.#summary = undefined
     this.#fileSummary = undefined
   }
@@ -63,8 +67,7 @@ export class Reporter {
           return ''
         }
 
-        this.#diagnosticShown = true
-        return this.#formatter.diagnostic(event.data)
+        return this.#diagnostic(event.data)
       case 'test:summary':
         // With process isolation the summaries of each file precede the one of the whole run.
         if (event.data.file === undefined) {
@@ -118,10 +121,13 @@ export class Reporter {
 
       this.#currentFile = data.file!
       this.#diagnosticShown = false
+      this.#fileDiagnosticShown = false
+      this.#lastTest = undefined
       message += formatter.file(data.file!)
-    } else if (this.#diagnosticShown) {
+    } else if (this.#diagnosticShown || this.#fileDiagnosticShown) {
+      message += formatter.line(this.#fileDiagnosticShown ? 1 : depth + 1)
       this.#diagnosticShown = false
-      message += formatter.line(depth + 1)
+      this.#fileDiagnosticShown = false
     }
 
     // The parent is only shown as a group once its first subtest starts.
@@ -158,6 +164,29 @@ export class Reporter {
     return this.#end(data, this.#formatter.failure(data, file), file)
   }
 
+  #diagnostic(data: Diagnostic): string {
+    const formatter = this.#formatter
+    const last = this.#lastTest
+
+    /*
+      The runner reports the messages of a test right after its result and with its location, while the ones of a file
+      have the location of the file itself. The nesting cannot tell them apart, as it is the same for a file and for
+      its top level tests.
+    */
+    if (
+      data.nesting > 0 ||
+      (last?.nesting === 0 && last.file === data.file && last.line === data.line && last.column === data.column)
+    ) {
+      this.#diagnosticShown = true
+      return formatter.diagnostic(data)
+    }
+
+    const separator = this.#currentFile && !this.#fileDiagnosticShown ? formatter.line(1) : ''
+    this.#fileDiagnosticShown = true
+
+    return separator + formatter.diagnostic(data, 1)
+  }
+
   #end(data: TestResult, message: string, file: boolean): string {
     const formatter = this.#formatter
     const depth = data.nesting + 1
@@ -170,6 +199,7 @@ export class Reporter {
     }
 
     this.#nesting = data.nesting
+    this.#lastTest = file ? undefined : data
 
     return message
   }

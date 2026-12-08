@@ -132,14 +132,14 @@ export class ReportFormatter {
     return message
   }
 
-  diagnostic(data: Diagnostic): string {
+  diagnostic(data: Diagnostic, depth: number = data.nesting + 2): string {
     const { blue, gray, reset } = this.#colors
 
     return data.message
       .split('\n')
       .map((line, i) => {
         return this.line(
-          data.nesting + 2,
+          depth,
           i === 0 ? `${blue}${this.#symbols.diagnostic}${line}` : `${gray}  ${reset}${blue}${line}`
         )
       })
