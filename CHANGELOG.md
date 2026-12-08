@@ -1,3 +1,7 @@
+### 2026-12-08 / 3.0.0
+
+- feat!: Major refactoring.
+
 ### 2025-11-27 / 1.0.3
 
 - fix: Correctly sort type only imports.
