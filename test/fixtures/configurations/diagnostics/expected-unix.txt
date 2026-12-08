@@ -1,0 +1,20 @@
+▶ test/fixtures/configurations/diagnostics/main.test.js
+  
+  ✔ own diagnostic (1ms)
+    ℹ own diagnostic 1
+    
+  ✔ unhandled rejection - passes but warns (1ms)
+  ✔ last (1ms)
+    ℹ last 1
+  
+  ℹ Error: Test "unhandled rejection - passes but warns" at test/fixtures/configurations/diagnostics/main.test.js:7:1 generated asynchronous activity after the test ended. This activity created the error "Error: rejected after the test ended" and would have caused the test to fail, but instead triggered an unhandledRejection event.
+ 
+✖ test/fixtures/configurations/diagnostics/main.test.js - Process exited with code 1. (1ms)
+
+▶ Execution FAILED after 1 second with 3 tests passing out of 3 tests over 1 file.
+
+✖ Files with failures:
+  
+  - test/fixtures/configurations/diagnostics/main.test.js
+
+
