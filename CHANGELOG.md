@@ -1,3 +1,7 @@
+### 2026-12-08 / 3.0.1
+
+- fix(reporter): Distinguished file diagnostics from test diagnostics.
+
 ### 2026-12-08 / 3.0.0
 
 - feat!: Major refactoring.
