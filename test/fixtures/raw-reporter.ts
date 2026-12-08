@@ -1,4 +1,4 @@
-import type { Callback, TestError, TestReportData } from '../../src/index.ts'
+import type { Callback, TestError, TestReport } from '../../src/index.ts'
 import { Transform } from 'node:stream'
 
 export class TestReporter extends Transform {
@@ -7,7 +7,7 @@ export class TestReporter extends Transform {
     super({ writableObjectMode: true })
   }
 
-  _transform(raw: { data?: TestReportData }, _encoding: string, callback: Callback<string>): void {
+  _transform(raw: TestReport, _encoding: string, callback: Callback<string>): void {
     if (raw.data) {
       if (raw.data.message?.startsWith('duration_ms ')) {
         raw.data.message = 'duration_ms 1000'
@@ -17,7 +17,8 @@ export class TestReporter extends Transform {
         raw.data.file = raw.data.file.replace(process.cwd(), '/cleaner-spec-reporter')
       }
 
-      raw.data.duration_ms = 1
+      // The duration of the summary is shown by the reporter, so it must be stable but still realistic.
+      raw.data.duration_ms = raw.type === 'test:summary' ? 1000 : 1
       raw.data.line = 0
       raw.data.column = 0
 
@@ -45,6 +46,12 @@ export class TestReporter extends Transform {
     }
 
     serialized.message = error.message ?? error.cause
+
+    // Only the errors of crashed files have these.
+    if (error.exitCode !== undefined) {
+      serialized.exitCode = error.exitCode
+      serialized.signal = error.signal
+    }
 
     if (error.cause && typeof error.cause !== 'string') {
       serialized.cause = this.serializeError(error.cause as TestError)

@@ -1,0 +1,6 @@
+▶ test/fixtures/configurations/1pass/main.test.js
+  
+  ✔ pass (1ms)
+
+▶ Execution PASSED after 1 second with 1 test passing out of 1 test over 1 file.
+

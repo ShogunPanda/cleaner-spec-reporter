@@ -9,7 +9,9 @@ const specs: Record<string, boolean> = {
   '1pass': false,
   'all-skipped': true,
   combined: false,
-  'no-files': false
+  crashed: false,
+  'no-files': false,
+  'todo-failures': true
 }
 
 for (const spec of Object.keys(specs)) {
@@ -21,7 +23,7 @@ for (const spec of Object.keys(specs)) {
 
   try {
     raw = execSync(
-      `${node} --test --test-reporter=./test/fixtures/raw-reporter.ts --test-timeout=500 test/fixtures/configurations/${spec}/*.test.js`,
+      `${node} --test --test-reporter=./test/fixtures/raw-reporter.ts --test-timeout=500 --test-concurrency=1 test/fixtures/configurations/${spec}/*.test.js`,
       { env }
     ).toString()
   } catch (e: any) {
@@ -30,7 +32,7 @@ for (const spec of Object.keys(specs)) {
 
   try {
     expected = execSync(
-      `${node} --test --test-reporter=./src/index.ts --test-timeout=500 test/fixtures/configurations/${spec}/*.test.js`,
+      `${node} --test --test-reporter=./src/index.ts --test-timeout=500 --test-concurrency=1 test/fixtures/configurations/${spec}/*.test.js`,
       { env }
     ).toString()
   } catch (e: any) {
@@ -38,7 +40,14 @@ for (const spec of Object.keys(specs)) {
   }
 
   raw = raw.replaceAll(process.cwd(), '/cleaner-spec-reporter')
-  expected = expected.replaceAll(process.cwd(), '/cleaner-spec-reporter')
+
+  // Positions and durations change at each run, so they are replaced with the values used when replaying the events.
+  expected = expected
+    .replaceAll(process.cwd(), '/cleaner-spec-reporter')
+    .replaceAll(/:\d+:\d+\)/g, ':0:0)')
+    .replaceAll(/:\d+\)/g, ':0)')
+    .replaceAll(/\(\d+(\.\d+)?ms\)/g, '(1ms)')
+    .replaceAll(/\d+(\.\d+)? seconds?/g, '1 second')
 
   writeFileSync(`test/fixtures/configurations/${spec}/raw-${platform}.txt`, raw)
   writeFileSync(`test/fixtures/configurations/${spec}/expected-${platform}.txt`, expected)

@@ -1,10 +1,11 @@
-import { deepEqual, deepStrictEqual, match } from 'node:assert'
+import { deepEqual, doesNotMatch, match } from 'node:assert'
 import { createReadStream } from 'node:fs'
 import { readFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
+import { Readable } from 'node:stream'
 import test from 'node:test'
 import split2 from 'split2'
-import { TestReporter, formatDuration, niceJoin } from '../src/index.ts'
+import { TestReporter } from '../src/index.ts'
 
 const platform = process.platform === 'win32' ? 'windows' : 'unix'
 
@@ -23,29 +24,33 @@ function parseError(raw: any): Error {
 }
 
 async function loadExpectedOutput(name: string): Promise<string> {
-  const expected = await readFile(
-    resolve(import.meta.dirname, `./fixtures/configurations/${name}/expected-${platform}.txt`),
-    'utf-8'
-  )
-
-  return expected
-    .replaceAll(/:\d+:\d+\)/g, ':0:0)')
-    .replaceAll(/:\d+\)/g, ':0)')
-    .replaceAll(/\(\d+\.\d+ms\)/g, '(1ms)')
-    .replaceAll(/\d+\.\d+ seconds/g, '1 second')
+  return readFile(resolve(import.meta.dirname, `./fixtures/configurations/${name}/expected-${platform}.txt`), 'utf-8')
 }
 
-async function run(name: string, color: boolean = false): Promise<string> {
+type EventFilter = (event: any) => boolean
+
+async function run(name: string, color: boolean = false, filter?: EventFilter): Promise<string> {
   const originalNoColor = process.env.NO_COLOR
   const originalForceColor = process.env.FORCE_COLOR
 
-  process.env.NO_COLOR = !color ? 'true' : 'false'
-  process.env.FORCE_COLOR = color ? 'true' : 'false'
+  // Node.js warns when both variables are set, no matter their value.
+  delete process.env.NO_COLOR
+  delete process.env.FORCE_COLOR
+  process.env[color ? 'FORCE_COLOR' : 'NO_COLOR'] = 'true'
 
   const reporter = new TestReporter()
 
-  process.env.NO_COLOR = originalNoColor
-  process.env.FORCE_COLOR = originalForceColor
+  // Assigning undefined would set the variables to a string.
+  delete process.env.NO_COLOR
+  delete process.env.FORCE_COLOR
+
+  if (originalNoColor !== undefined) {
+    process.env.NO_COLOR = originalNoColor
+  }
+
+  if (originalForceColor !== undefined) {
+    process.env.FORCE_COLOR = originalForceColor
+  }
 
   const stream = createReadStream(resolve(import.meta.dirname, `./fixtures/configurations/${name}/raw-${platform}.txt`))
     .pipe(
@@ -54,6 +59,11 @@ async function run(name: string, color: boolean = false): Promise<string> {
 
         if (parsed.data?.details?.error) {
           parsed.data.details.error = parseError(parsed.data.details.error)
+        }
+
+        // split2 skips the lines for which undefined is returned.
+        if (filter && !filter(parsed)) {
+          return undefined
         }
 
         return parsed
@@ -71,32 +81,46 @@ async function run(name: string, color: boolean = false): Promise<string> {
 
 process.env.TEST_ROOT = '/cleaner-spec-reporter'
 
-test('formatDuration function should handle different time units correctly', () => {
-  deepStrictEqual(formatDuration(2 * 3600 * 1000 + 30 * 60 * 1000 + 15 * 1000), '2 hours, 30 minutes and 15 seconds')
-  deepStrictEqual(formatDuration(3 * 60 * 1000 + 15 * 1000), '3 minutes and 15 seconds')
-  deepStrictEqual(formatDuration(5 * 1000), '5 seconds')
-  deepStrictEqual(formatDuration(3661 * 1000), '1 hour, 1 minute and 1 second')
-  deepStrictEqual(formatDuration(61 * 1000), '1 minute and 1 second')
-  match(formatDuration(1.2345678 * 1000), /^1\.23\d seconds$/)
+// Replaces the summary of a run with a single passing test to show how the given totals are reported.
+async function summarize(duration: number, counts: Record<string, number> = {}): Promise<string> {
+  const actual = await run('1pass', false, event => {
+    if (event.type === 'test:summary') {
+      event.data.duration_ms = duration
+      Object.assign(event.data.counts, counts)
+    }
+
+    return true
+  })
+
+  return actual.split('\n').find(line => line.includes('Execution'))!
+}
+
+test('should show the duration of the execution using the right time units', async () => {
+  const hours = await summarize(2 * 3600 * 1000 + 30 * 60 * 1000 + 15 * 1000)
+
+  match(hours, /after 2 hours, 30 minutes and 15 seconds with/)
+  match(await summarize(3 * 60 * 1000 + 15 * 1000), /after 3 minutes and 15 seconds with/)
+  match(await summarize(5 * 1000), /after 5 seconds with/)
+  match(await summarize(3661 * 1000), /after 1 hour, 1 minute and 1 second with/)
+  match(await summarize(61 * 1000), /after 1 minute and 1 second with/)
+  match(await summarize(1.2345678 * 1000), /after 1\.23\d seconds with/)
 })
 
-test('niceJoin function should join arrays correctly', () => {
-  // Test empty array
-  deepStrictEqual(niceJoin([]), '')
+test('should list the tests which were not executed', async () => {
+  const suffix = 'with 1 test passing out of 1 test over 1 file'
 
-  // Test single item
-  deepStrictEqual(niceJoin(['one']), 'one')
+  match(await summarize(1000), new RegExp(`${suffix}\\.$`))
+  match(await summarize(1000, { skipped: 1 }), new RegExp(`${suffix} \\(1 test was skipped\\)\\.$`))
 
-  // Test two items
-  deepStrictEqual(niceJoin(['one', 'two']), 'one and two')
+  match(
+    await summarize(1000, { skipped: 2, todo: 1 }),
+    new RegExp(`${suffix} \\(2 tests were skipped and 1 test was marked as TODO\\)\\.$`)
+  )
 
-  // Test three or more items
-  deepStrictEqual(niceJoin(['one', 'two', 'three']), 'one, two and three')
-  deepStrictEqual(niceJoin(['one', 'two', 'three', 'four']), 'one, two, three and four')
-
-  // Test with custom separators
-  deepStrictEqual(niceJoin(['one', 'two', 'three'], ' or '), 'one, two or three')
-  deepStrictEqual(niceJoin(['one', 'two', 'three'], ' or ', '; '), 'one; two or three')
+  match(
+    await summarize(1000, { skipped: 1, cancelled: 2, todo: 3 }),
+    new RegExp(`${suffix} \\(1 test was skipped, 2 tests were cancelled and 3 tests were marked as TODO\\)\\.$`)
+  )
 })
 
 test('should show correct output - combined', async () => {
@@ -126,4 +150,50 @@ test('should show correct output - 1pass', async () => {
   const expected = await loadExpectedOutput('1pass')
 
   deepEqual(actual, expected)
+})
+
+test('should show correct output - todo-failures', async () => {
+  const actual = await run('todo-failures', true)
+  const expected = await loadExpectedOutput('todo-failures')
+
+  deepEqual(actual, expected)
+})
+
+test('should show correct output - crashed', async () => {
+  const actual = await run('crashed')
+  const expected = await loadExpectedOutput('crashed')
+
+  deepEqual(actual, expected)
+})
+
+test('should use the summary of the file when it is the only one', async () => {
+  // This is what happens when a file is run without the --test flag.
+  const actual = await run('1pass', false, event => event.type !== 'test:summary' || event.data.file !== undefined)
+  const expected = await loadExpectedOutput('1pass')
+
+  deepEqual(actual, expected)
+})
+
+test('should not show the execution summary when it is not available', async () => {
+  const actual = await run('crashed', false, event => event.type !== 'test:summary' || event.data.file !== undefined)
+
+  doesNotMatch(actual, /Execution/)
+  match(actual, /Files with failures:/)
+})
+
+test('should recognize the totals by their kind when it is available', async () => {
+  const events = [
+    // The kind is available, so only the messages marked as summary are hidden.
+    { type: 'test:diagnostic', data: { nesting: 0, message: 'pass 42', kind: undefined } },
+    { type: 'test:diagnostic', data: { nesting: 0, message: 'custom 1', kind: 'summary' } },
+    // The kind is not available, so the messages which look like the totals are hidden.
+    { type: 'test:diagnostic', data: { nesting: 0, message: 'fail 42' } }
+  ]
+
+  const chunks: Buffer[] = await Readable.from(events).pipe(new TestReporter()).toArray()
+  const actual = Buffer.concat(chunks).toString()
+
+  match(actual, /pass 42/)
+  doesNotMatch(actual, /custom 1/)
+  doesNotMatch(actual, /fail 42/)
 })

@@ -1,0 +1,16 @@
+▶ test/fixtures/configurations/crashed/first.test.js
+  
+  ✔ pass (1ms)
+ 
+✖ test/fixtures/configurations/crashed/first.test.js - Process exited with code 1. (1ms)
+ 
+✖ test/fixtures/configurations/crashed/second.test.js - Process exited with code 2. (1ms)
+
+▶ Execution FAILED after 1 second with 1 test passing out of 1 test over 2 files.
+
+✖ Files with failures:
+  
+  - test/fixtures/configurations/crashed/first.test.js
+  - test/fixtures/configurations/crashed/second.test.js
+
+

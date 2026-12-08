@@ -1,4 +1,4 @@
 dist/
 types/
 coverage/
-test/fixtures/**/*.txt
+test/fixtures/**/*-windows.txt

@@ -11,9 +11,9 @@ http://sw.cowtech.it/cleaner-spec-reporter
 
 ## Usage
 
-cleaner-spec-reporter allows to add coloring to terminal in a really easy way.
+cleaner-spec-reporter shows the results of each file as a tree, followed by a summary of the execution and the list of the failures.
 
-Just run your test by specifying it as your test report:
+Just run your tests by specifying it as your test reporter:
 
 ```bash
 node --test --test-reporter=cleaner-spec-reporter ...

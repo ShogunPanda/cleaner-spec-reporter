@@ -1,0 +1,35 @@
+[0m[0m[0m[0m[0m[0m[0m[0m[90m[1m▶ [22mtest/fixtures/configurations/todo-failures/main.test.js
+[90m│ [0m
+[0m[90m│ [0m[32m✔ pass [90m(1ms)[0m
+[0m[0m[0m[0m[90m│ [0m[33m⚠ todo [90m(1ms)[0m [1m# TODO[0m
+[90m│ │ [0m
+[90m│ │ [0mError: fail
+[90m│ │ [0m    at TestContext.<anonymous> (file:///cleaner-spec-reporter/test/fixtures/configurations/todo-failures/main.test.js:0:0)
+[90m│ │ [0m    at Test.runInAsyncScope (node:async_hooks:0:0)
+[90m│ │ [0m    at Test.run (node:internal/test_runner/test:0:0)
+[90m│ │ [0m    at Test.processPendingSubtests (node:internal/test_runner/test:0:0)
+[90m│ │ [0m    at Test.postRun (node:internal/test_runner/test:0:0)
+[90m│ │ [0m    at Test.run (node:internal/test_runner/test:0:0)
+[90m│ │ [0m    at async startSubtestAfterBootstrap (node:internal/test_runner/harness:0:0)
+[90m│ │ [0m
+[0m[0m[0m[0m[90m│ [0m[32m✔ todoWithMessage [90m(1ms)[0m [1m# TODO:[22m not ready[0m
+[0m[0m[0m[0m[0m[0m[90m│ [0m▶ todoWithSubtests
+[90m│ │ [0m
+[0m[90m│ │ [0m[32m✔ subtest 1 [90m(1ms)[0m [1m# TODO[0m
+[0m[0m[0m[0m[0m[90m│ │ [0m[33m⚠ subtest 2 [90m(1ms)[0m [1m# TODO[0m
+[90m│ │ │ [0m
+[90m│ │ │ [0mError: fail
+[90m│ │ │ [0m    at TestContext.<anonymous> (file:///cleaner-spec-reporter/test/fixtures/configurations/todo-failures/main.test.js:0:0)
+[90m│ │ │ [0m    at Test.runInAsyncScope (node:async_hooks:0:0)
+[90m│ │ │ [0m    at Test.run (node:internal/test_runner/test:0:0)
+[90m│ │ │ [0m    at Test.start (node:internal/test_runner/test:0:0)
+[90m│ │ │ [0m    at TestContext.test (node:internal/test_runner/test:0:0)
+[90m│ │ │ [0m    at TestContext.<anonymous> (file:///cleaner-spec-reporter/test/fixtures/configurations/todo-failures/main.test.js:0:0)
+[90m│ │ │ [0m    at async Test.run (node:internal/test_runner/test:0:0)
+[90m│ │ │ [0m    at async Test.processPendingSubtests (node:internal/test_runner/test:0:0)
+[90m│ │ │ [0m
+[0m[0m[0m[90m│ │ [0m
+[90m│ [0m[32m✔ todoWithSubtests [90m(1ms)[0m [1m# TODO:[22m not ready[0m
+[0m[0m[0m[0m[0m[0m[0m[0m[0m[0m[0m[0m[0m
+[34m▶ [1mExecution [1m[32mPASSED[0m[34m after [1m1 second[22m with [1m1 test[22m passing out of [1m6 tests[22m over [1m1 file[22m ([1m5 tests[22m were marked as TODO).
+
