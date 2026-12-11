@@ -1,3 +1,7 @@
+### 2026-12-11 / 3.0.3
+
+- docs: Restored missing release notes.
+
 ### 2026-12-11 / 3.0.2
 
 - chore: Updated development dependencies and npm publication settings.
