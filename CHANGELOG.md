@@ -1,3 +1,7 @@
+### 2026-12-11 / 3.0.2
+
+- chore: Updated development dependencies and npm publication settings.
+
 ### 2026-12-08 / 3.0.1
 
 - fix(reporter): Distinguished file diagnostics from test diagnostics.
