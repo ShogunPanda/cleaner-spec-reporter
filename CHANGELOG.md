@@ -10,6 +10,14 @@
 
 - feat!: Major refactoring.
 
+### 2026-10-02 / 2.0.1
+
+- chore: Updated dependencies.
+
+### 2026-10-02 / 2.0.0
+
+- chore: Updated dependencies.
+
 ### 2025-11-27 / 1.0.3
 
 - fix: Correctly sort type only imports.
