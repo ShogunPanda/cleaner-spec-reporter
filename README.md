@@ -1,10 +1,5 @@
 # cleaner-spec-reporter
 
-[![Version](https://img.shields.io/npm/v/cleaner-spec-reporter.svg)](https://npm.im/cleaner-spec-reporter)
-[![Dependencies](https://img.shields.io/librariesio/release/npm/cleaner-spec-reporter)](https://libraries.io/npm/cleaner-spec-reporter)
-[![Build](https://github.com/ShogunPanda/cleaner-spec-reporter/workflows/CI/badge.svg)](https://github.com/ShogunPanda/cleaner-spec-reporter/actions?query=workflow%3ACI)
-[![Coverage](https://img.shields.io/codecov/c/gh/ShogunPanda/cleaner-spec-reporter?token=wUfs01bBGb)](https://codecov.io/gh/ShogunPanda/cleaner-spec-reporter)
-
 A cleaner version of the `spec` reporter of the [Node.js test runner](https://nodejs.org/dist/latest/docs/api/test.html).
 
 http://sw.cowtech.it/cleaner-spec-reporter
